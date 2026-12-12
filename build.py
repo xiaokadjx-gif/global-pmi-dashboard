@@ -11,11 +11,59 @@ SOURCE = Path("data/pmi.xlsx")
 HEADER = ("月份", "经济体", "指标", "PMI", "来源", "来源链接")
 
 
+def read_bloomberg(sheet):
+    rows = sheet.values
+    header = next((row for row in rows if row[0] == "Headline Release"), ())
+    months = {}
+    for column, value in enumerate(header[2:], 2):
+        if isinstance(value, date):
+            months[column] = value.strftime("%Y-%m")
+        else:
+            match = re.fullmatch(r"(1[0-2]|0?[1-9])月\s+(\d{4})", str(value).strip())
+            if match:
+                months[column] = f"{match[2]}-{int(match[1]):02d}"
+    if not months or len(set(months.values())) != len(months):
+        raise ValueError("底稿_全球PMI 缺少月份或月份重复")
+
+    sections = {
+        "S&P Global Manufacturing PMIs": "制造业",
+        "Markit Service PMIs": "服务业",
+        "Markit Composite PMIs": "综合",
+    }
+    result, seen = [], set()
+    kind = None
+    for row in rows:
+        label = str(row[0] or "").strip()
+        if label in sections or label.endswith((" Surveys", " PMIs")):
+            kind = sections.get(label)
+            continue
+        if not kind or not label or label.endswith(":"):
+            continue
+        economy = str(row[1] or label).strip()
+        for column, month in months.items():
+            pmi = row[column]
+            if pmi in (None, "", "-", "—", "N/A", "#N/A"):
+                continue
+            if type(pmi) not in (int, float) or not math.isfinite(pmi) or not 0 <= pmi <= 100:
+                raise ValueError(f"底稿_全球PMI 无效读数：{economy} {kind} {month}")
+            key = (month, economy, kind)
+            if key in seen:
+                raise ValueError(f"底稿_全球PMI 重复：{month} {economy} {kind}")
+            seen.add(key)
+            result.append(dict(month=month, economy=economy, type=kind, pmi=pmi, source="标普全球 / 彭博", url=""))
+    if not result:
+        raise ValueError("底稿_全球PMI 暂无可发布数据")
+    return result
+
+
 def read_rows():
     if not SOURCE.exists():
-        return []
+        snapshot = Path("data/published.json")
+        return json.loads(snapshot.read_text(encoding="utf-8")) if snapshot.exists() else []
     workbook = load_workbook(SOURCE, read_only=True, data_only=True)
     try:
+        if "底稿_全球PMI" in workbook.sheetnames:
+            return read_bloomberg(workbook["底稿_全球PMI"])
         if "PMI" not in workbook.sheetnames:
             raise ValueError("缺少 PMI 工作表")
         rows = workbook["PMI"].iter_rows(max_col=6, values_only=True)
@@ -49,4 +97,6 @@ def read_rows():
 
 if __name__ == "__main__":
     Path("site/data.json").write_text(json.dumps(read_rows(), ensure_ascii=False), encoding="utf-8")
+
+
 

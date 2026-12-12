@@ -18,7 +18,7 @@ function render(){
   const group = data.filter(item => item.type === el('type').value);
   const current = group.filter(item => item.month === month).sort((a,b)=>b.pmi-a.pmi);
   const previous = new Map(group.filter(item => item.month === offset(month,-1)).map(item => [item.economy,item.pmi]));
-  el('cards').replaceChildren(...[['已更新经济体',current.length],['高于 50',current.filter(x=>x.pmi>50).length],['低于 50',current.filter(x=>x.pmi<50).length]].map(([name,value])=>{
+  el('cards').replaceChildren(...[['已更新系列',current.length],['高于 50',current.filter(x=>x.pmi>50).length],['低于 50',current.filter(x=>x.pmi<50).length]].map(([name,value])=>{
     const card=document.createElement('div'), number=document.createElement('strong');
     number.textContent=value;
     card.append(name,number);
@@ -100,3 +100,4 @@ async function start(){
   }
 }
 start();
+
