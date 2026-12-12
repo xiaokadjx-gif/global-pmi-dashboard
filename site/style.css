@@ -248,3 +248,9 @@ table:has(thead) .sparkline{width:90px;height:24px;display:block}
 .workbook-figures figure{border:0;border-radius:0}
 .workbook-figures .excel-overview{grid-column:1/-1}
 .workbook-figures :is(.regional-chart,.excel-overview) canvas{height:clamp(270px,38cqw,430px)}
+.workbook-figures{margin:0 0 22px}
+.workbook-pictures{display:grid;gap:14px;margin-top:22px}
+.workbook-pictures figure{margin:0;min-width:0;border:1px solid var(--line);background:white}
+.workbook-pictures summary{display:block;list-style:none}
+.workbook-pictures summary::-webkit-details-marker{display:none}
+.workbook-pictures img{width:100%;max-width:none;height:auto;display:block}

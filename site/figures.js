@@ -1,11 +1,13 @@
 function mountFigures(objects) {
   const gallery = document.getElementById('workbook-figures');
+  const pictureGallery = document.getElementById('workbook-pictures');
   gallery.replaceChildren();
-  gallery.hidden = !objects?.length;
-  if (!objects?.length) return;
-  const lines = objects.filter(item => item.kind === 'line');
-  for (const object of [...lines.filter(item => item.overview), ...lines.filter(item => !item.overview),
-      ...objects.filter(item => item.kind === 'image')]) {
+  pictureGallery.replaceChildren();
+  const lines = (objects || []).filter(item => item.kind === 'line');
+  const pictures = (objects || []).filter(item => item.kind === 'image');
+  gallery.hidden = !lines.length;
+  pictureGallery.hidden = !pictures.length;
+  for (const object of [...lines.filter(item => item.overview), ...lines.filter(item => !item.overview)]) {
     const figure = document.createElement('figure');
     const id = regionId(object);
     if (id) {
@@ -13,9 +15,13 @@ function mountFigures(objects) {
       figure.classList.add('regional-chart');
     }
     if (object.overview) figure.classList.add('excel-overview');
-    if (object.kind === 'line') mountLine(figure, object);
-    else mountPicture(figure, object);
+    mountLine(figure, object);
     gallery.append(figure);
+  }
+  for (const picture of pictures) {
+    const figure = document.createElement('figure');
+    mountPicture(figure, picture);
+    pictureGallery.append(figure);
   }
 }
 
