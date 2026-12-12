@@ -83,12 +83,48 @@ def line_chart(archive, path, book):
                            marker=attr(series, f"{C}marker/{C}symbol", default="none"),
                            size=int(attr(series, f"{C}marker/{C}size", default="5"))))
     return dict(kind="line", title=title, periods=periods, traces=traces,
+                overview="季节图" in title,
                 minimum=float(attr(axis, f"{C}scaling/{C}min", default="40")),
                 maximum=float(attr(axis, f"{C}scaling/{C}max", default="60")),
                 step=float(attr(axis, f"{C}majorUnit", default="2")),
                 grid=axis.find(f"{C}majorGridlines/{C}spPr/{A}ln/{A}noFill") is None,
                 legend=attr(chart, f"{C}legend/{C}legendPos", default="b"),
                 tick_skip=int(attr(category, C + "tickLblSkip", default="1")))
+
+
+def service_figures(book, style):
+    sheet = book["全球服务业PMI"]
+    rows = iter(sheet.values)
+    header = next(row for row in rows if row[0] in ("国家／地区", "国家 / 地区"))
+    periods = [label(value) for value in header[1:] if isinstance(value, date)]
+    groups = {
+        "美洲": "美洲各国服务业PMI",
+        "欧洲": "欧洲各国服务业PMI",
+        "亚洲": "亚太各国服务业PMI",
+        "地理及地缘政治区域": "主要经济体组别服务业PMI",
+    }
+    charts = []
+    active = None
+    for row in rows:
+        name = row[0]
+        if name in groups:
+            active = dict(style, title=groups[name], periods=periods[::-1], traces=[], overview=False)
+            charts.append(active)
+        elif active is not None and name:
+            values = [value if type(value) in (int, float) else None for value in row[1:len(periods)+1]][::-1]
+            if not any(value is not None for value in values):
+                continue
+            palette = style["traces"]
+            index = len(active["traces"])
+            active["traces"].append(dict(palette[index % len(palette)], name=name, values=values,
+                                         dash="dash" if index >= len(palette) else palette[index]["dash"]))
+    for chart in charts:
+        numbers = [v for series in chart["traces"] for v in series["values"] if v is not None]
+        if numbers:
+            chart["minimum"] = int(min(numbers) // 2) * 2
+            chart["maximum"] = max(chart["minimum"] + 2, int(-(-max(numbers) // 2)) * 2)
+    return [chart for chart in charts if chart["traces"]]
+
 
 
 def write_picture(content, extension, target):
@@ -137,6 +173,12 @@ def export(source, output):
                             objects.append(dict(kind="image", title=title, file=filename, address=address, rows=rows))
                 if objects:
                     drawings[name] = objects
+        service = "全球服务业PMI"
+        if service in book.sheetnames and not any(item["kind"] == "line" for item in drawings.get(service, [])):
+            manufacturing = drawings.get("全球制造业PMI", [])
+            style = next((chart for chart in manufacturing if chart["title"].startswith("欧洲")), None)
+            if style:
+                drawings[service] = service_figures(book, style) + drawings.get(service, [])
     finally:
         book.close()
     (output / "index.json").write_text(json.dumps(drawings, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

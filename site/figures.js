@@ -3,13 +3,16 @@ function mountFigures(objects) {
   gallery.replaceChildren();
   gallery.hidden = !objects?.length;
   if (!objects?.length) return;
-  for (const object of [...objects.filter(item => item.kind === 'line'), ...objects.filter(item => item.kind === 'image')]) {
+  const lines = objects.filter(item => item.kind === 'line');
+  for (const object of [...lines.filter(item => item.overview), ...lines.filter(item => !item.overview),
+      ...objects.filter(item => item.kind === 'image')]) {
     const figure = document.createElement('figure');
     const id = regionId(object);
     if (id) {
       figure.id = id;
       figure.classList.add('regional-chart');
     }
+    if (object.overview) figure.classList.add('excel-overview');
     if (object.kind === 'line') mountLine(figure, object);
     else mountPicture(figure, object);
     gallery.append(figure);
@@ -111,9 +114,9 @@ function mountLine(figure, chart) {
     context.lineTo(x(last), bottom);
     context.stroke();
     context.textAlign = 'center';
-    const step = Math.max(chart.tick_skip, Math.ceil(chart.periods.length * 52 / Math.max(1, width - 40)));
+    const step = Math.max(chart.tick_skip, Math.ceil(chart.periods.length * 32 / Math.max(1, width - 67)));
     chart.periods.forEach((period, i) => {
-      if (i % step === 0) context.fillText(period, x(i), bottom + 20);
+      if (i % step === 0) context.fillText(/^\d{4}-\d{2}$/.test(period) ? period.slice(2) : period, x(i), bottom + 20);
     });
     context.save();
     context.beginPath();
@@ -135,8 +138,16 @@ function mountLine(figure, chart) {
       context.beginPath();
       series.values.forEach((value, i) => {
         if (!Number.isFinite(value)) return;
-        if (Number.isFinite(series.values[i - 1])) context.lineTo(x(i), y(value));
-        else context.moveTo(x(i), y(value));
+        const previous = series.values[i - 1];
+        if (!Number.isFinite(previous)) {
+          context.moveTo(x(i), y(value));
+          return;
+        }
+        const before = Number.isFinite(series.values[i - 2]) ? series.values[i - 2] : previous;
+        const after = Number.isFinite(series.values[i + 1]) ? series.values[i + 1] : value;
+        const third = (x(i) - x(i - 1)) / 3;
+        context.bezierCurveTo(x(i - 1) + third, y(previous + (value - before) / 6),
+          x(i) - third, y(value - (after - previous) / 6), x(i), y(value));
       });
       context.stroke();
       context.setLineDash([]);

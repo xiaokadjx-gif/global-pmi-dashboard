@@ -62,6 +62,12 @@ function drawSparkline(cell, row, index) {
   cell.append(canvas);
 }
 
+function pmiColor(value) {
+  const endpoint = value < 50 ? [217, 231, 253] : [249, 213, 222];
+  const intensity = Math.min(1, Math.abs(value - 50) / 5);
+  return 'rgb(' + endpoint.map(channel => Math.round(255 + (channel - 255) * intensity)).join(',') + ')';
+}
+
 function render() {
   element('title').textContent = active.name;
   const {rows, header, fixed, width} = active;
@@ -76,8 +82,20 @@ function render() {
   for (let i = start; i < end; i++) columns.push(i);
   const grid = element('grid');
   grid.replaceChildren();
+  const heatmap = ["全球制造业PMI", "全球服务业PMI"].includes(active.name);
+  grid.classList.toggle("pmi-heatmap", heatmap);
   function addRow(group, row, headings = false) {
     const tr = group.insertRow();
+    if (heatmap && !headings && row[0] && row.slice(1).every(value => value === null || value === '')) {
+      const th = document.createElement('th');
+      th.colSpan = columns.length;
+      th.scope = 'rowgroup';
+      th.textContent = row[0];
+      tr.className = 'pmi-group';
+      tr.append(th);
+      return;
+    }
+    if (heatmap && row[0] === '全球') tr.className = 'pmi-global';
     for (const index of columns) {
       const value = row[index];
       const cell = document.createElement(headings || index < fixed ? 'th' : 'td');
@@ -85,6 +103,10 @@ function render() {
       else if (index < fixed) cell.scope = 'row';
       cell.textContent = value === null || value === undefined || value === '#N/A' || value === '--' ? '' : value;
       if (typeof value === 'number' && index >= fixed) cell.className = 'number';
+      if (heatmap && typeof value === 'number' && index >= fixed) {
+        cell.style.backgroundColor = pmiColor(value);
+        cell.textContent = value.toFixed(1);
+      }
       if (index === 0) cell.classList.add('row-label');
       if (!headings && rows[header]?.[index] === '12 个月走势') drawSparkline(cell, row, index);
       tr.append(cell);
@@ -92,7 +114,7 @@ function render() {
   }
   if (header > 0) {
     const p = document.createElement('caption');
-    p.textContent = rows.slice(0, header).flat().filter(Boolean).join(' · ');
+    p.textContent = heatmap ? rows[0][0] : rows.slice(0, header).flat().filter(Boolean).join(' · ');
     grid.append(p);
   }
   if (header >= 0) addRow(grid.createTHead(), rows[header], true);

@@ -232,3 +232,20 @@ table:has(thead) .sparkline{width:90px;height:24px;display:block}
 #regional-links a{background:var(--soft);color:var(--accent);padding:5px 10px;border-radius:4px;font-size:.8em}
 .workbook-figures .regional-chart{grid-column:1/-1;scroll-margin-top:20px}
 .workbook-figures .regional-chart canvas{height:clamp(240px,37vw,350px)}
+/* Excel presentation-sheet formatting */
+.layout-compare .paper{padding:clamp(16px,2vw,30px)}
+#grid.pmi-heatmap{background:#fff;color:#092859;min-width:1020px;font-size:13px}
+.pmi-heatmap caption{background:#06225a;color:#fff;text-align:center;font-size:clamp(16px,2vw,23px);font-weight:700}
+#grid.pmi-heatmap thead th{background:#06225a;color:#fff;text-align:center}
+#grid.pmi-heatmap :is(td,th){border:0;padding:4px 7px;line-height:1.5;min-width:58px}
+#grid.pmi-heatmap .row-label{min-width:126px}
+#grid.pmi-heatmap tbody tr:nth-child(even) .row-label{background:#f3f7fb}
+#grid.pmi-heatmap .number{text-align:center}
+#grid.pmi-heatmap .pmi-group th{background:#dde7f2;text-align:left;color:#092859}
+#grid.pmi-heatmap .pmi-global :is(td,th){font-weight:700;border-top:1px solid #174b68}
+#grid.pmi-heatmap canvas.sparkline{margin:auto}
+.workbook-figures{margin:22px 0 0;background:#f1f6fb;padding:10px;gap:10px}
+.workbook-figures figure{border:0;border-radius:0}
+.workbook-figures .regional-chart{grid-column:auto}
+.workbook-figures .excel-overview{grid-column:1/-1}
+.workbook-figures :is(.regional-chart,.excel-overview) canvas{height:clamp(240px,25vw,325px)}
