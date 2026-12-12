@@ -11,7 +11,7 @@ def workbook_view(source):
     try:
         sheets = []
         for sheet in workbook:
-            if sheet.title.strip().casefold() == "read me":
+            if sheet.title.strip().casefold() in {"read me", "底稿_全球pmi", "raw_全球pmi"}:
                 continue
             sparse = {}
             for row_index, row in enumerate(sheet.values):

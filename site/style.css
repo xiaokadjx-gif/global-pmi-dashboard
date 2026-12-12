@@ -228,3 +228,7 @@ table:has(thead) .sparkline{width:90px;height:24px;display:block}
 .camera img{width:min(100%,950px);display:block;margin:auto}
 .camera .table-scroll{margin-top:12px;max-height:420px}
 @media(max-width:900px){.workbook-figures{grid-template-columns:minmax(0,1fr)}}
+#regional-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+#regional-links a{background:var(--soft);color:var(--accent);padding:5px 10px;border-radius:4px;font-size:.8em}
+.workbook-figures .regional-chart{grid-column:1/-1;scroll-margin-top:20px}
+.workbook-figures .regional-chart canvas{height:clamp(240px,37vw,350px)}

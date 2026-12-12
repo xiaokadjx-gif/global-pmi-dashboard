@@ -5,6 +5,11 @@ function mountFigures(objects) {
   if (!objects?.length) return;
   for (const object of [...objects.filter(item => item.kind === 'line'), ...objects.filter(item => item.kind === 'image')]) {
     const figure = document.createElement('figure');
+    const id = regionId(object);
+    if (id) {
+      figure.id = id;
+      figure.classList.add('regional-chart');
+    }
     if (object.kind === 'line') mountLine(figure, object);
     else mountPicture(figure, object);
     gallery.append(figure);

@@ -1,6 +1,13 @@
 const element = id => document.getElementById(id);
 const monthsPerPage = 12;
 let sheets = [], figures = {}, active, page = 0;
+const regions = [
+  ['americas', '美洲'], ['europe', '欧洲'], ['asia-pacific', '亚太'], ['economy-groups', '主要经济体组别']
+];
+
+function regionId(chart) {
+  return regions.find(([, label]) => chart.kind === 'line' && chart.title.startsWith(label))?.[0];
+}
 
 function goToSheet() {
   const requested = location.hash.slice(1);
@@ -12,7 +19,20 @@ function goToSheet() {
     else link.removeAttribute('aria-current');
   });
   render();
-  mountFigures(figures[active.name]);
+  const objects = figures[active.name] || [];
+  mountFigures(objects);
+  const links = objects.flatMap(chart => {
+    const id = regionId(chart);
+    if (!id) return [];
+    const link = document.createElement('a');
+    link.href = '#' + id;
+    link.textContent = chart.title;
+    return [link];
+  });
+  element('regional-links').replaceChildren(...links);
+  element('regional-links').hidden = !links.length;
+  const target = document.getElementById(requested);
+  if (target?.matches('.regional-chart')) target.scrollIntoView({block: 'start'});
 }
 
 function drawSparkline(cell, row, index) {
@@ -89,7 +109,8 @@ async function start() {
     const art = await fetch('figures/index.json', {cache: 'no-cache'});
     if (!art.ok) throw new Error(art.status);
     figures = await art.json();
-    sheets = workbook.sheets.filter(sheet => sheet.name.trim().toLowerCase() !== 'read me');
+    const hiddenSheets = new Set(['read me', '底稿_全球pmi', 'raw_全球pmi']);
+    sheets = workbook.sheets.filter(sheet => !hiddenSheets.has(sheet.name.trim().toLowerCase()));
     if (!sheets.length) throw new Error('Empty workbook');
     element('status').textContent = sheets.length + ' 张工作表'
       + (workbook.latest ? ' · 最新数据月份 ' + workbook.latest : '');
