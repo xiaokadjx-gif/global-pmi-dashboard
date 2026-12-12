@@ -11,8 +11,6 @@ def workbook_view(source):
     try:
         sheets = []
         for sheet in workbook:
-            if sheet.title.strip().casefold() in {"read me", "底稿_全球pmi", "raw_全球pmi"}:
-                continue
             sparse = {}
             for row_index, row in enumerate(sheet.values):
                 for column, value in enumerate(row):
@@ -26,6 +24,8 @@ def workbook_view(source):
     views = []
     latest = ""
     for index, (name, cells) in enumerate(sheets):
+        if name.strip().casefold() in {"read me", "底稿_全球pmi", "raw_全球pmi"}:
+            continue
         # Keep the more complete version when populated cells match at their original coordinates.
         if any(cells.items() <= other.items() and (len(cells) < len(other) or index > i)
                for i, (_, other) in enumerate(sheets) if i != index):
