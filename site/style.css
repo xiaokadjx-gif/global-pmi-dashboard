@@ -198,7 +198,7 @@ tbody tr:last-child :is(th,td){border-bottom:0}
 
 
 /* Workbook additions to the S-drive country comparison template. */
-.layout-compare .paper{max-width:1480px}
+.layout-compare .paper{max-width:none;container-type:inline-size}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 #pages{font-size:.8em;color:var(--muted)}
 #pages button{padding:4px 8px}
@@ -212,7 +212,7 @@ table .number{text-align:right;font-variant-numeric:tabular-nums}
 table caption{text-align:left;padding:9px 12px;color:var(--muted)}
 #grid:not(:has(thead)) td{white-space:normal;overflow-wrap:anywhere}
 table:has(thead) .sparkline{width:90px;height:24px;display:block}
-.workbook-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 24px}
+.workbook-figures{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:0 0 24px}
 .workbook-figures figure{min-width:0;margin:0;padding:14px;background:white;border:1px solid var(--line);border-radius:var(--radius)}
 .workbook-figures figure:only-child,.workbook-figures .camera{grid-column:1/-1}
 .workbook-figures figcaption{font:700 1em/1.4 "Microsoft YaHei",sans-serif;color:#24344c;text-align:center;margin:3px 0 12px}
@@ -225,12 +225,12 @@ table:has(thead) .sparkline{width:90px;height:24px;display:block}
 .excel-readout li{margin-top:7px;padding:2px 6px;border-left:3px solid;background:#f4f6f9}
 .camera summary{cursor:zoom-in}
 .camera[open] summary,.camera details[open] summary{cursor:zoom-out}
-.camera img{width:min(100%,950px);display:block;margin:auto}
+.camera img{width:100%;height:auto;display:block}
 .camera .table-scroll{margin-top:12px;max-height:420px}
-@media(max-width:900px){.workbook-figures{grid-template-columns:minmax(0,1fr)}}
+@container (min-width:1180px){.workbook-figures{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #regional-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 #regional-links a{background:var(--soft);color:var(--accent);padding:5px 10px;border-radius:4px;font-size:.8em}
-.workbook-figures .regional-chart{grid-column:1/-1;scroll-margin-top:20px}
+.workbook-figures .regional-chart{scroll-margin-top:20px}
 .workbook-figures .regional-chart canvas{height:clamp(240px,37vw,350px)}
 /* Excel presentation-sheet formatting */
 .layout-compare .paper{padding:clamp(16px,2vw,30px)}
@@ -246,6 +246,5 @@ table:has(thead) .sparkline{width:90px;height:24px;display:block}
 #grid.pmi-heatmap canvas.sparkline{margin:auto}
 .workbook-figures{margin:22px 0 0;background:#f1f6fb;padding:10px;gap:10px}
 .workbook-figures figure{border:0;border-radius:0}
-.workbook-figures .regional-chart{grid-column:auto}
 .workbook-figures .excel-overview{grid-column:1/-1}
-.workbook-figures :is(.regional-chart,.excel-overview) canvas{height:clamp(240px,25vw,325px)}
+.workbook-figures :is(.regional-chart,.excel-overview) canvas{height:clamp(270px,38cqw,430px)}

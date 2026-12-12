@@ -94,7 +94,8 @@ function mountLine(figure, chart) {
     const top = 17, bottom = height - 37;
     const x = i => padding.left + i * (width - padding.left - padding.right) / Math.max(1, last);
     const y = value => top + (chart.maximum - value) * (bottom - top) / (chart.maximum - chart.minimum);
-    context.font = '11px "Microsoft YaHei", sans-serif';
+    const fontSize = Math.max(11, Math.min(14, Math.round(width / 65)));
+    context.font = fontSize + 'px "Microsoft YaHei", sans-serif';
     context.fillStyle = '#50627e';
     context.lineWidth = 1;
     for (let value = chart.minimum; value <= chart.maximum + 1e-6; value += chart.step) {
@@ -114,7 +115,7 @@ function mountLine(figure, chart) {
     context.lineTo(x(last), bottom);
     context.stroke();
     context.textAlign = 'center';
-    const step = Math.max(chart.tick_skip, Math.ceil(chart.periods.length * 32 / Math.max(1, width - 67)));
+    const step = Math.max(chart.tick_skip, Math.ceil(chart.periods.length * (fontSize * 2.8 + 5) / Math.max(1, width - 67)));
     chart.periods.forEach((period, i) => {
       if (i % step === 0) context.fillText(/^\d{4}-\d{2}$/.test(period) ? period.slice(2) : period, x(i), bottom + 20);
     });
