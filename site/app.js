@@ -119,7 +119,10 @@ function render() {
   }
   if (header >= 0) addRow(grid.createTHead(), rows[header], true);
   const body = grid.createTBody();
-  for (const row of rows.slice(header + 1)) addRow(body, row);
+  for (const row of rows.slice(header + 1)) {
+    if (heatmap && row[0] === rows[0][0] && row.length === 1) continue;
+    addRow(body, row);
+  }
   element('panel').hidden = false;
 
 }
