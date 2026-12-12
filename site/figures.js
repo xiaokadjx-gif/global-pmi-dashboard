@@ -1,0 +1,172 @@
+function mountFigures(objects) {
+  const gallery = document.getElementById('workbook-figures');
+  gallery.replaceChildren();
+  gallery.hidden = !objects?.length;
+  if (!objects?.length) return;
+  for (const object of [...objects.filter(item => item.kind === 'line'), ...objects.filter(item => item.kind === 'image')]) {
+    const figure = document.createElement('figure');
+    if (object.kind === 'line') mountLine(figure, object);
+    else mountPicture(figure, object);
+    gallery.append(figure);
+  }
+}
+
+function mountPicture(figure, picture) {
+  figure.className = 'camera';
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  const image = document.createElement('img');
+  image.src = 'figures/' + encodeURIComponent(picture.file);
+  image.alt = picture.title;
+  image.loading = 'lazy';
+  summary.append(image);
+  details.append(summary);
+  figure.append(details);
+  if (!picture.rows.length) return;
+  const section = document.createElement('div');
+  section.className = 'table-scroll';
+  section.tabIndex = 0;
+  const table = document.createElement('table');
+  const caption = table.createCaption();
+  caption.textContent = '图片引用范围 ' + picture.address;
+  for (const row of picture.rows) {
+    if (!row.some(value => value !== null && value !== '')) continue;
+    const tr = table.insertRow();
+    for (const value of row) tr.insertCell().textContent = value ?? '';
+  }
+  section.append(table);
+  details.append(section);
+}
+
+function mountLine(figure, chart) {
+  const title = document.createElement('figcaption');
+  title.textContent = chart.title;
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', chart.title + '，点击图中月份查看读数');
+  const legend = document.createElement('div');
+  legend.className = 'excel-legend';
+  const controls = document.createElement('div');
+  controls.className = 'excel-readout';
+  const monthLabel = document.createElement('label');
+  monthLabel.textContent = '读数月份 ';
+  const select = document.createElement('select');
+  const readout = document.createElement('ul');
+  readout.setAttribute('aria-live', 'polite');
+  select.append(new Option('请选择', ''));
+  chart.periods.forEach((period, i) => select.append(new Option(period, String(i))));
+  monthLabel.append(select);
+  controls.append(monthLabel, readout);
+  figure.append(title);
+  if (chart.legend === 't') figure.append(legend);
+  figure.append(canvas);
+  if (chart.legend !== 't') figure.append(legend);
+  figure.append(controls);
+
+  for (const series of chart.traces) {
+    const item = document.createElement('span');
+    const swatch = document.createElement('i');
+    swatch.style.borderColor = series.color;
+    swatch.style.borderTopStyle = series.dash === 'solid' ? 'solid' : 'dashed';
+    item.append(swatch, series.name);
+    legend.append(item);
+  }
+
+  let selected = null;
+  const padding = {left: 42, right: 25};
+  const last = chart.periods.length - 1;
+  function draw() {
+    const width = canvas.clientWidth;
+    if (!width) return;
+    const height = canvas.clientHeight, ratio = devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    const context = canvas.getContext('2d');
+    context.scale(ratio, ratio);
+    const top = 17, bottom = height - 37;
+    const x = i => padding.left + i * (width - padding.left - padding.right) / Math.max(1, last);
+    const y = value => top + (chart.maximum - value) * (bottom - top) / (chart.maximum - chart.minimum);
+    context.font = '11px "Microsoft YaHei", sans-serif';
+    context.fillStyle = '#50627e';
+    context.lineWidth = 1;
+    for (let value = chart.minimum; value <= chart.maximum + 1e-6; value += chart.step) {
+      const position = y(value);
+      context.textAlign = 'right';
+      context.fillText(Number(value.toFixed(6)), padding.left - 7, position + 4);
+      context.strokeStyle = chart.grid ? '#e1e6ee' : '#50627e';
+      context.beginPath();
+      context.moveTo(x(0), position);
+      context.lineTo(chart.grid ? x(last) : x(0) + 4, position);
+      context.stroke();
+    }
+    context.strokeStyle = '#50627e';
+    context.beginPath();
+    context.moveTo(x(0), top);
+    context.lineTo(x(0), bottom);
+    context.lineTo(x(last), bottom);
+    context.stroke();
+    context.textAlign = 'center';
+    const step = Math.max(chart.tick_skip, Math.ceil(chart.periods.length * 52 / Math.max(1, width - 40)));
+    chart.periods.forEach((period, i) => {
+      if (i % step === 0) context.fillText(period, x(i), bottom + 20);
+    });
+    context.save();
+    context.beginPath();
+    context.rect(x(0) - 4, top - 4, x(last) - x(0) + 8, bottom - top + 8);
+    context.clip();
+    if (selected !== null) {
+      context.strokeStyle = '#899bad';
+      context.setLineDash([4, 4]);
+      context.beginPath();
+      context.moveTo(x(selected), top);
+      context.lineTo(x(selected), bottom);
+      context.stroke();
+    }
+    for (const series of chart.traces) {
+      context.strokeStyle = context.fillStyle = series.color;
+      context.lineWidth = series.width;
+      context.lineCap = 'round';
+      context.setLineDash(series.dash === 'solid' ? [] : [6, 4]);
+      context.beginPath();
+      series.values.forEach((value, i) => {
+        if (!Number.isFinite(value)) return;
+        if (Number.isFinite(series.values[i - 1])) context.lineTo(x(i), y(value));
+        else context.moveTo(x(i), y(value));
+      });
+      context.stroke();
+      context.setLineDash([]);
+      series.values.forEach((value, i) => {
+        if (!Number.isFinite(value) || (series.marker === 'none' && selected !== i)) return;
+        context.beginPath();
+        context.arc(x(i), y(value), selected === i ? 4 : series.size * 2 / 3, 0, 2 * Math.PI);
+        context.fill();
+      });
+    }
+    context.restore();
+  }
+  function choose(index) {
+    selected = index;
+    select.value = index === null ? '' : String(index);
+    readout.replaceChildren();
+    if (index !== null) {
+      for (const series of chart.traces) {
+        const item = document.createElement('li');
+        const value = series.values[index];
+        item.style.borderLeftColor = series.color;
+        item.textContent = series.name + ' ' + (value ?? '—');
+        readout.append(item);
+      }
+    }
+    draw();
+  }
+  select.onchange = () => choose(select.value === '' ? null : Number(select.value));
+  canvas.onclick = event => {
+    const fraction = (event.offsetX - padding.left) / (canvas.clientWidth - padding.left - padding.right);
+    choose(Math.round(Math.max(0, Math.min(1, fraction)) * last));
+  };
+  const observer = new ResizeObserver(() => {
+    if (!figure.isConnected) observer.disconnect();
+    else draw();
+  });
+  observer.observe(canvas);
+}

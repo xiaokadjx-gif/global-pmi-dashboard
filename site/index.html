@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>全球标普 PMI 看板</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+<title>全球标普 PMI 看板</title><link rel="stylesheet" href="style.css"><script src="figures.js" defer></script><script src="app.js" defer></script></head>
 <body class="layout-compare">
 <div class="shell">
 <aside><div class="sidebar-inner"><div class="toc-head"><strong>全球 PMI</strong></div>
@@ -11,8 +11,7 @@
 <main><article class="paper">
 <header class="mast"><div class="kicker">标普全球 · 彭博</div><h1>全球标普 PMI 看板</h1><p id="status" role="status">正在读取工作簿…</p></header>
 <section id="panel" hidden><div class="sheet-head"><h2 id="title"></h2><div id="pages" hidden><button id="prev" type="button">‹ 上一组</button> <span id="page"></span> <button id="next" type="button">下一组 ›</button></div></div>
-<canvas id="season" role="img" aria-label="各年份全球制造业 PMI 季节走势，下方表格列出具体读数" hidden></canvas>
-<div id="legend" hidden></div>
+<div id="workbook-figures" class="workbook-figures" hidden></div>
 <div class="table-scroll" tabindex="0" aria-labelledby="title"><table id="grid"></table></div>
 </section>
 <footer><a href="https://github.com/xiaokadjx-gif/global-pmi-dashboard#更新数据">更新 Excel</a></footer>

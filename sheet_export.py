@@ -11,6 +11,8 @@ def workbook_view(source):
     try:
         sheets = []
         for sheet in workbook:
+            if sheet.title.strip().casefold() == "read me":
+                continue
             sparse = {}
             for row_index, row in enumerate(sheet.values):
                 for column, value in enumerate(row):
@@ -64,4 +66,3 @@ if __name__ == "__main__":
         target.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     else:
         target.write_bytes(snapshot.read_bytes())
-

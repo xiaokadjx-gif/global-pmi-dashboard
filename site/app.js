@@ -1,6 +1,6 @@
 const element = id => document.getElementById(id);
 const monthsPerPage = 12;
-let sheets = [], active, page = 0;
+let sheets = [], figures = {}, active, page = 0;
 
 function goToSheet() {
   const requested = location.hash.slice(1);
@@ -12,6 +12,7 @@ function goToSheet() {
     else link.removeAttribute('aria-current');
   });
   render();
+  mountFigures(figures[active.name]);
 }
 
 function drawSparkline(cell, row, index) {
@@ -78,61 +79,17 @@ function render() {
   const body = grid.createTBody();
   for (const row of rows.slice(header + 1)) addRow(body, row);
   element('panel').hidden = false;
-  drawSeason();
-}
-function drawSeason() {
-  const canvas = element('season'), legend = element('legend');
-  const seasonal = active.name.includes('季节图');
-  canvas.hidden = legend.hidden = !seasonal;
-  legend.replaceChildren();
-  if (!seasonal) return;
-  const lines = active.rows.slice(active.header + 1).filter(row =>
-    typeof row[0] === 'number' && row.slice(1, 13).some(Number.isFinite));
-  const values = lines.flatMap(row => row.slice(1, 13).filter(Number.isFinite));
-  if (!values.length) return;
-  const width = canvas.clientWidth, height = 248, ratio = devicePixelRatio || 1;
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(ratio, ratio);
-  ctx.font = '11px system-ui';
-  const min = Math.min(48, Math.floor(Math.min(...values)));
-  const max = Math.max(52, Math.ceil(Math.max(...values)));
-  const x = i => 35 + i * (width - 57) / 11;
-  const y = n => 15 + (max - n) * 198 / (max - min);
-  for (const n of [min, 50, max]) {
-    ctx.strokeStyle = n === 50 ? '#8396a9' : '#d7e1eb';
-    ctx.beginPath(); ctx.moveTo(x(0), y(n)); ctx.lineTo(x(11), y(n)); ctx.stroke();
-    ctx.fillStyle = '#526579'; ctx.fillText(n, 7, y(n) + 3);
-  }
-  for (let i = 0; i < 12; i++) {
-    if (width > 480 || i % 2 === 0 || i === 11) ctx.fillText(i + 1, x(i) - 3, 237);
-  }
-  const colors = ['#7d95ad', '#95634b', '#527663', '#234b7a', '#875d86'];
-  lines.forEach((row, series) => {
-    const color = colors[series % colors.length];
-    ctx.strokeStyle = ctx.fillStyle = color;
-    ctx.lineWidth = 2;
-    row.slice(1, 13).forEach((value, i) => {
-      if (!Number.isFinite(value)) return;
-      if (i > 0 && Number.isFinite(row[i])) {
-        ctx.beginPath(); ctx.moveTo(x(i - 1), y(row[i])); ctx.lineTo(x(i), y(value)); ctx.stroke();
-      }
-      ctx.beginPath(); ctx.arc(x(i), y(value), 2.6, 0, 2 * Math.PI); ctx.fill();
-    });
-    const item = document.createElement('span');
-    item.style.color = color;
-    item.textContent = '● ' + row[0];
-    legend.append(item);
-  });
-}
 
+}
 async function start() {
   try {
     const response = await fetch('sheets.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error(response.status);
     const workbook = await response.json();
-    sheets = workbook.sheets;
+    const art = await fetch('figures/index.json', {cache: 'no-cache'});
+    if (!art.ok) throw new Error(art.status);
+    figures = await art.json();
+    sheets = workbook.sheets.filter(sheet => sheet.name.trim().toLowerCase() !== 'read me');
     if (!sheets.length) throw new Error('Empty workbook');
     element('status').textContent = sheets.length + ' 张工作表'
       + (workbook.latest ? ' · 最新数据月份 ' + workbook.latest : '');
@@ -143,7 +100,7 @@ async function start() {
       element('sheets').append(link);
     });
     window.addEventListener('hashchange', goToSheet);
-    window.addEventListener('resize', drawSeason);
+
     element('prev').onclick = () => { page--; render(); };
     element('next').onclick = () => { page++; render(); };
     element('size').oninput = event => document.documentElement.style.setProperty('--reading-size', event.target.value + 'px');
@@ -154,4 +111,3 @@ async function start() {
   }
 }
 start();
-

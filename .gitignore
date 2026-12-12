@@ -2,3 +2,4 @@ site/data.json
 __pycache__/
 
 site/sheets.json
+site/figures/
