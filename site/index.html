@@ -1,8 +1,19 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>全球 PMI 看板</title><link rel="stylesheet" href="style.css">
-<header><div class="wrap"><div class="top"><span>宏观数据监测</span><a href="https://github.com/xiaokadjx-gif/global-pmi-dashboard#更新数据">更新 Excel ↗</a></div><h1>全球 PMI 看板</h1><p>按月追踪各经济体制造业、服务业及综合景气度。</p></div></header>
-<main class="wrap"><div id="status" role="status">正在读取数据…</div><div id="controls" hidden><label>指标 <select id="type"></select></label><label>月份 <select id="month"></select></label></div>
-<div class="cards" id="cards" hidden></div>
-<section><h2>各国家及地区月度读数</h2><p>PMI 以 50 为荣枯线，环比以指数点计。</p><div class="scroll"><table><thead><tr><th>经济体</th><th>PMI</th><th>环比</th><th>数据来源</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section id="trend" hidden><div class="section-head"><h2>过去 24 个月</h2><label>经济体 <select id="economy"></select></label></div><canvas id="chart" role="img"></canvas></section></main><script src="app.js" defer></script></html>
-
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全球标普 PMI 看板</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+<body class="layout-compare">
+<div class="shell">
+<aside><div class="sidebar-inner"><div class="toc-head"><strong>全球 PMI</strong></div>
+<div class="toc-scroll"><nav id="sheets" aria-label="工作表"></nav></div>
+<div class="reading-tools"><label for="size">字号</label><input id="size" type="range" min="14" max="22" value="16"></div>
+</div></aside>
+<main><article class="paper">
+<header class="mast"><div class="kicker">标普全球 · 彭博</div><h1>全球标普 PMI 看板</h1><p id="status" role="status">正在读取工作簿…</p></header>
+<section id="panel" hidden><div class="sheet-head"><h2 id="title"></h2><div id="pages" hidden><button id="prev" type="button">‹ 上一组</button> <span id="page"></span> <button id="next" type="button">下一组 ›</button></div></div>
+<canvas id="season" role="img" aria-label="各年份全球制造业 PMI 季节走势，下方表格列出具体读数" hidden></canvas>
+<div id="legend" hidden></div>
+<div class="table-scroll" tabindex="0" aria-labelledby="title"><table id="grid"></table></div>
+</section>
+<footer><a href="https://github.com/xiaokadjx-gif/global-pmi-dashboard#更新数据">更新 Excel</a></footer>
+</article></main></div></body></html>

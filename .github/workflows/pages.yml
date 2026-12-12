@@ -23,9 +23,9 @@ jobs:
           python-version: '3.12'
       - run: pip install openpyxl==3.1.5
       - run: python build.py
+      - run: python sheet_export.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - uses: actions/deploy-pages@v4
         id: deploy
-
