@@ -136,8 +136,7 @@ async function start() {
     const seasonal = /全球制造业\s*PMI\s*季节图/i;
     const sheets = workbook.sheets.filter(sheet => !hiddenSheets.has(sheet.name.trim().toLowerCase()) && !seasonal.test(sheet.name));
     if (!sheets.length) throw new Error('Empty workbook');
-    element('status').textContent = sheets.length + ' 张工作表'
-      + (workbook.latest ? ' · 最新数据月份 ' + workbook.latest : '');
+    element('status').textContent = workbook.latest ? '最新数据月份 ' + workbook.latest : '';
     sheets.forEach((sheet, i) => {
       const link = document.createElement('a');
       link.href = '#sheet-' + (i + 1);
