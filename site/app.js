@@ -1,6 +1,6 @@
 const element = id => document.getElementById(id);
 const monthsPerPage = 12;
-let sheets = [], figures = {}, active, page = 0;
+
 const regions = [
   ['americas', '美洲'], ['europe', '欧洲'], ['asia-pacific', '亚太'], ['economy-groups', '主要经济体组别']
 ];
@@ -9,30 +9,29 @@ function regionId(chart) {
   return regions.find(([, label]) => chart.kind === 'line' && chart.title.startsWith(label))?.[0];
 }
 
-function goToSheet() {
-  const requested = location.hash.slice(1);
-  active = sheets.find((_, i) => 'sheet-' + (i + 1) === requested)
-    || sheets.find(sheet => sheet.name === '全球制造业PMI') || sheets[0];
-  page = 0;
-  [...element('sheets').children].forEach((link, i) => {
-    if (sheets[i] === active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
-  render();
-  const objects = figures[active.name] || [];
-  mountFigures(objects);
+function mountSheet(sheet, objects, id) {
+  const panel = element('sheet-template').content.firstElementChild.cloneNode(true);
+  panel.id = id;
+  const part = name => panel.querySelector('[data-part="' + name + '"]');
+  part('title').id = id + '-title';
+  panel.setAttribute('aria-labelledby', id + '-title');
+  panel.querySelector('.table-scroll').setAttribute('aria-labelledby', id + '-title');
+  let page = 0;
+  part('prev').onclick = () => { page--; render(sheet, part, page); };
+  part('next').onclick = () => { page++; render(sheet, part, page); };
+  render(sheet, part, page);
+  mountFigures(objects, part('workbook-figures'), part('workbook-pictures'), id);
   const links = objects.flatMap(chart => {
-    const id = regionId(chart);
-    if (!id) return [];
+    const region = regionId(chart);
+    if (!region) return [];
     const link = document.createElement('a');
-    link.href = '#' + id;
+    link.href = '#' + (id === 'sheet-1' ? region : id + '-' + region);
     link.textContent = chart.title;
     return [link];
   });
-  element('regional-links').replaceChildren(...links);
-  element('regional-links').hidden = !links.length;
-  const target = document.getElementById(requested);
-  if (target?.matches('.regional-chart')) target.scrollIntoView({block: 'start'});
+  part('regional-links').replaceChildren(...links);
+  part('regional-links').hidden = !links.length;
+  element('panels').append(panel);
 }
 
 function drawSparkline(cell, row, index) {
@@ -68,21 +67,21 @@ function pmiColor(value) {
   return 'rgb(' + endpoint.map(channel => Math.round(255 + (channel - 255) * intensity)).join(',') + ')';
 }
 
-function render() {
-  element('title').textContent = active.name;
-  const {rows, header, fixed, width} = active;
+function render(sheet, part, page) {
+  part('title').textContent = sheet.name;
+  const {rows, header, fixed, width} = sheet;
   const paged = header >= 0 && width - fixed > monthsPerPage + 1;
   const start = paged ? fixed + page * monthsPerPage : fixed;
   const end = paged ? Math.min(start + monthsPerPage, width) : width;
-  element('pages').hidden = !paged;
-  element('prev').disabled = page === 0;
-  element('next').disabled = end === width;
-  element('page').textContent = (page + 1) + ' / ' + Math.ceil((width - fixed) / monthsPerPage);
+  part('pages').hidden = !paged;
+  part('prev').disabled = page === 0;
+  part('next').disabled = end === width;
+  part('page').textContent = (page + 1) + ' / ' + Math.ceil((width - fixed) / monthsPerPage);
   const columns = Array.from({length: fixed}, (_, i) => i);
   for (let i = start; i < end; i++) columns.push(i);
-  const grid = element('grid');
+  const grid = part('grid');
   grid.replaceChildren();
-  const heatmap = ["全球制造业PMI", "全球服务业PMI"].includes(active.name);
+  const heatmap = ["全球制造业PMI", "全球服务业PMI"].includes(sheet.name);
   grid.classList.toggle("pmi-heatmap", heatmap);
   function addRow(group, row, headings = false) {
     const tr = group.insertRow();
@@ -123,7 +122,6 @@ function render() {
     if (heatmap && row[0] === rows[0][0] && row.length === 1) continue;
     addRow(body, row);
   }
-  element('panel').hidden = false;
 
 }
 async function start() {
@@ -133,9 +131,10 @@ async function start() {
     const workbook = await response.json();
     const art = await fetch('figures/index.json', {cache: 'no-cache'});
     if (!art.ok) throw new Error(art.status);
-    figures = await art.json();
+    const figures = await art.json();
     const hiddenSheets = new Set(['read me', '底稿_全球pmi', 'raw_全球pmi']);
-    sheets = workbook.sheets.filter(sheet => !hiddenSheets.has(sheet.name.trim().toLowerCase()));
+    const seasonal = /全球制造业\s*PMI\s*季节图/i;
+    const sheets = workbook.sheets.filter(sheet => !hiddenSheets.has(sheet.name.trim().toLowerCase()) && !seasonal.test(sheet.name));
     if (!sheets.length) throw new Error('Empty workbook');
     element('status').textContent = sheets.length + ' 张工作表'
       + (workbook.latest ? ' · 最新数据月份 ' + workbook.latest : '');
@@ -144,13 +143,11 @@ async function start() {
       link.href = '#sheet-' + (i + 1);
       link.textContent = sheet.name;
       element('sheets').append(link);
+      mountSheet(sheet, (figures[sheet.name] || []).filter(chart => !seasonal.test(chart.title)), 'sheet-' + (i + 1));
     });
-    window.addEventListener('hashchange', goToSheet);
-
-    element('prev').onclick = () => { page--; render(); };
-    element('next').onclick = () => { page++; render(); };
     element('size').oninput = event => document.documentElement.style.setProperty('--reading-size', event.target.value + 'px');
-    goToSheet();
+    const target = element(location.hash.slice(1));
+    if (target) target.scrollIntoView({block: "start"});
   } catch (error) {
     element('status').textContent = '工作簿读取失败，请稍后刷新。';
     console.error(error);

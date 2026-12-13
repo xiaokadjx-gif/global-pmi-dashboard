@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>全球标普 PMI 看板</title><link rel="stylesheet" href="style.css?v=20261212-layout"><script src="figures.js?v=20261212-layout" defer></script><script src="app.js" defer></script></head>
+<title>全球标普 PMI 看板</title><link rel="stylesheet" href="style.css?v=continuous"><script src="figures.js?v=continuous" defer></script><script src="app.js?v=continuous" defer></script></head>
 <body class="layout-compare">
 <div class="shell">
 <aside><div class="sidebar-inner"><div class="toc-head"><strong>全球 PMI</strong></div>
@@ -10,11 +10,11 @@
 </div></aside>
 <main><article class="paper">
 <header class="mast"><div class="kicker">标普全球 · 彭博</div><h1>全球标普 PMI 看板</h1><p id="status" role="status">正在读取工作簿…</p></header>
-<section id="panel" hidden><div class="sheet-head"><h2 id="title"></h2><div id="pages" hidden><button id="prev" type="button">‹ 上一组</button> <span id="page"></span> <button id="next" type="button">下一组 ›</button></div></div>
-<nav id="regional-links" aria-label="地区 PMI 图" hidden></nav>
-<div id="workbook-figures" class="workbook-figures" hidden></div>
-<div class="table-scroll" tabindex="0" aria-labelledby="title"><table id="grid"></table></div>
-<div id="workbook-pictures" class="workbook-pictures" hidden></div>
-</section>
+<div id="panels"></div><template id="sheet-template"><section class="sheet-panel"><div class="sheet-head"><h2 data-part="title"></h2><div data-part="pages" hidden><button data-part="prev" type="button">‹ 上一组</button> <span data-part="page"></span> <button data-part="next" type="button">下一组 ›</button></div></div>
+<nav data-part="regional-links" aria-label="地区 PMI 图" hidden></nav>
+<div data-part="workbook-figures" class="workbook-figures" hidden></div>
+<div class="table-scroll" tabindex="0"><table data-part="grid"></table></div>
+<div data-part="workbook-pictures" class="workbook-pictures" hidden></div>
+</section></template>
 <footer><a href="https://github.com/xiaokadjx-gif/global-pmi-dashboard#更新数据">更新 Excel</a></footer>
 </article></main></div></body></html>

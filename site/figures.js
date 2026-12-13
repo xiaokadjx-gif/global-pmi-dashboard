@@ -1,6 +1,4 @@
-function mountFigures(objects) {
-  const gallery = document.getElementById('workbook-figures');
-  const pictureGallery = document.getElementById('workbook-pictures');
+function mountFigures(objects, gallery, pictureGallery, panelId) {
   gallery.replaceChildren();
   pictureGallery.replaceChildren();
   const lines = (objects || []).filter(item => item.kind === 'line');
@@ -11,7 +9,7 @@ function mountFigures(objects) {
     const figure = document.createElement('figure');
     const id = regionId(object);
     if (id) {
-      figure.id = id;
+      figure.id = panelId === 'sheet-1' ? id : panelId + '-' + id;
       figure.classList.add('regional-chart');
     }
     if (object.overview) figure.classList.add('excel-overview');
