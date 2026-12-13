@@ -143,7 +143,11 @@ async function start() {
       link.href = '#sheet-' + (i + 1);
       link.textContent = sheet.name;
       element('sheets').append(link);
-      mountSheet(sheet, (figures[sheet.name] || []).filter(chart => !seasonal.test(chart.title)), 'sheet-' + (i + 1));
+      // The manufacturing Excel camera images repeat the live table and charts.
+      const manufacturing = sheet.name === '全球制造业PMI';
+      const objects = (figures[sheet.name] || []).filter(figure =>
+        !seasonal.test(figure.title) && !(manufacturing && figure.kind === 'image'));
+      mountSheet(sheet, objects, 'sheet-' + (i + 1));
     });
     element('size').oninput = event => document.documentElement.style.setProperty('--reading-size', event.target.value + 'px');
     const target = element(location.hash.slice(1));
