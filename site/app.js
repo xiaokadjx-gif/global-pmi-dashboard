@@ -133,7 +133,7 @@ async function start() {
     if (!art.ok) throw new Error(art.status);
     const figures = await art.json();
     const hiddenSheets = new Set(['read me', '底稿_全球pmi', 'raw_全球pmi']);
-    const seasonal = /全球制造业\s*PMI\s*季节图/i;
+    const seasonal = /全球(?:标普)?制造业\s*PMI\s*季节图/i;
     const sheets = workbook.sheets.filter(sheet => !hiddenSheets.has(sheet.name.trim().toLowerCase()) && !seasonal.test(sheet.name));
     if (!sheets.length) throw new Error('Empty workbook');
     element('status').textContent = workbook.latest ? '最新数据月份 ' + workbook.latest : '';
@@ -158,3 +158,4 @@ async function start() {
   }
 }
 start();
+
