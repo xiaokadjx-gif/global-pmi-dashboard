@@ -146,6 +146,7 @@ async function start() {
       const manufacturing = sheet.name === '全球制造业PMI';
       const objects = (figures[sheet.name] || []).filter(figure =>
         !seasonal.test(figure.title) && !(manufacturing && figure.kind === 'image'));
+      if (manufacturing) objects.unshift(...(figures['全球制造业PMI季节图'] || []));
       mountSheet(sheet, objects, 'sheet-' + (i + 1));
     });
     element('size').oninput = event => document.documentElement.style.setProperty('--reading-size', event.target.value + 'px');

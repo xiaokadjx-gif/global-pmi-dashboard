@@ -74,6 +74,12 @@ function mountLine(figure, chart) {
   figure.append(canvas);
   if (chart.legend !== 't') figure.append(legend);
   figure.append(controls);
+  if(chart.note){
+    const p=document.createElement('p');
+    p.style.cssText='line-height:1.8;background:#f0f5fa;color:#243855;padding:14px;text-align:left';
+    p.textContent=chart.note;
+    figure.append(p);
+  }
 
   for (const series of chart.traces) {
     const item = document.createElement('span');
@@ -148,6 +154,7 @@ function mountLine(figure, chart) {
           context.moveTo(x(i), y(value));
           return;
         }
+        if(chart.note){context.lineTo(x(i),y(value));return;}
         const before = Number.isFinite(series.values[i - 2]) ? series.values[i - 2] : previous;
         const after = Number.isFinite(series.values[i + 1]) ? series.values[i + 1] : value;
         const third = (x(i) - x(i - 1)) / 3;
